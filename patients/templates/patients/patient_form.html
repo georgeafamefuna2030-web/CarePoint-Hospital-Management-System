@@ -1,0 +1,79 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Patient | CarePoint</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+</head>
+<body>
+    
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">CAREPOINT HOSPITAL</p>
+                <h2>
+    {% if is_edit %}
+        Edit Patient: {{ patient.first_name }} {{ patient.last_name }}
+    {% else %}
+        Register New Patient
+    {% endif %}
+</h2>
+                <p class="muted">Enter the patient's information below.</p>
+            </div>
+            <a class="button button-light" href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+        </header>
+
+        <main class="card">
+            {% if form.errors %}
+                <div class="alert alert-error">
+                    Please correct the errors highlighted below.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    {% for field in form %}
+                        <div class="form-group {% if field.name == 'address' %}full-width{% endif %}">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}<span>*</span>{% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small class="field-error">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <a class="button button-light" href="{% url 'patient_list' %}">
+                        Cancel
+                    </a>
+                    <button type="submit">
+    {% if is_edit %}
+        Update Patient
+    {% else %}
+        Register Patient
+    {% endif %}
+</button>
+                </div>
+            </form>
+        </main>
+        <footer>CarePoint Hospital Management System</footer>
+    </div>
+</body>
+</html>

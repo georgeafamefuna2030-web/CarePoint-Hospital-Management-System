@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Staff Management</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 20px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        h1 { color: #087f8c; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        input[type="search"] {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 5px;
+            background: #087f8c;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #087f8c;
+            color: white;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .edit { background: #2471a3; }
+        .delete { background: #c0392b; }
+
+        .messages {
+            padding: 10px;
+            margin: 10px 0;
+            background: #e8f8f5;
+            border-radius: 5px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                overflow-x: auto;
+                padding: 15px;
+            }
+
+            table { min-width: 900px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>
+        <i class="fas fa-user-tie"></i>
+        Staff Management
+    </h1>
+
+    <p>Register, search, and manage hospital employees.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="toolbar">
+        <form method="get">
+            <input
+                type="search"
+                name="q"
+                placeholder="Search by name or role..."
+                value="{{ query }}"
+            >
+            <button type="submit" class="btn">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+
+        <a href="{% url 'staff_create' %}" class="btn">
+            <i class="fas fa-plus"></i> Add Staff Member
+        </a>
+    </div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Account Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for staff in staff_members %}
+        <tr>
+            <td>{{ staff.first_name }} {{ staff.last_name }}</td>
+            <td>{{ staff.username }}</td>
+            <td>
+                {% for group in staff.groups.all %}
+                    {{ group.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    No role assigned
+                {% endfor %}
+            </td>
+            <td>{{ staff.email|default:"Not provided" }}</td>
+            <td>
+                {% if staff.is_active %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No approved staff accounts found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+</body>
+</html>

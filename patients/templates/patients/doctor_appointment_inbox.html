@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Appointment Requests | CarePoint</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263445;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .header h2 {
+            color: #087f8c;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        .appointment-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .appointment-card h3 {
+            color: #087f8c;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail {
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 6px;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #718096;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #087f8c;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        ← Back to Management Dashboard
+    </a>
+
+    <div class="header">
+        <h2>Doctor Appointment Requests</h2>
+
+        <p>
+            Welcome, Dr. {{ doctor.first_name }} {{ doctor.last_name }}.
+            Review your pending appointment requests below.
+        </p>
+    </div>
+
+    {% for appointment in appointments %}
+
+        <div class="appointment-card">
+
+            <h3>Appointment Request</h3>
+
+            <div class="details">
+
+                <div class="detail">
+                    <strong>Patient</strong>
+                    {{ appointment.patient.first_name }}
+                    {{ appointment.patient.last_name }}
+                </div>
+
+                <div class="detail">
+                    <strong>Appointment Date</strong>
+                    {{ appointment.appointment_date }}
+                </div>
+
+                <div class="detail">
+                    <strong>Appointment Time</strong>
+                    {{ appointment.appointment_time }}
+                </div>
+
+                <div class="detail">
+                    <strong>Phone Number</strong>
+                    {{ appointment.patient.phone }}
+                </div>
+
+                <div class="detail">
+                    <strong>Reason for Appointment</strong>
+                    {{ appointment.reason }}
+                </div>
+
+                <div class="detail">
+                    <strong>Status</strong>
+                    <span class="status">
+                        {{ appointment.status }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No Pending Appointment Requests</h3>
+
+            <p>
+                You currently have no appointment requests awaiting review.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

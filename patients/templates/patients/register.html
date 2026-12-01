@@ -1,0 +1,70 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint | Create Account</title>
+    <link rel="stylesheet" href="{% static 'patients/register.css' %}">
+</head>
+<body>
+    <main class="register-container">
+        <section class="register-card">
+            <div class="brand">
+                <div class="brand-icon">+</div>
+                <h1>CarePoint</h1>
+                <p>Hospital Management System</p>
+            </div>
+
+            <h2>Create your account</h2>
+            <p class="subtitle">Register to get started with CarePoint.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-message">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+                    {{ form.password1.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                    {{ form.password2 }}
+                    {{ form.password2.errors }}
+                </div>
+
+                <button type="submit">Create Account</button>
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="{% url 'login' %}">Sign in</a>
+            </p>
+
+            <p class="footer-text">© CarePoint Hospital Management System</p>
+        </section>
+    </main>
+</body>
+</html>

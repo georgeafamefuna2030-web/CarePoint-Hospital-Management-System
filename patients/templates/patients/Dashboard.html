@@ -1,0 +1,759 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePoint | Hospital Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'patients/dashboard.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">CarePoint<span>.</span></h2>
+        <p class="subtitle">HOSPITAL MANAGEMENT</p>
+
+        <nav>
+
+            <a href="{% url 'public_home' %}" target="_blank">
+                <i class="fas fa-globe"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="active">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <!-- NOTIFICATIONS -->
+<a href="{% url 'notification_list' %}">
+
+    <i class="fas fa-bell"></i>
+
+    <span>Notifications</span>
+
+    {% if unread_count > 0 %}
+        <span class="sidebar-notification-count">
+            {{ unread_count }}
+        </span>
+    {% endif %}
+
+</a>
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'patient_list' %}">
+                    <i class="fas fa-users"></i>
+                    <span>Patients</span>
+                </a>
+
+                <a href="{% url 'patient_create' %}">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register Patient</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator %}
+
+                <a href="{% url 'doctor_list' %}">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctor Management</span>
+                </a>
+
+                <a href="{% url 'nurse_list' %}">
+                    <i class="fas fa-user-nurse"></i>
+                    <span>Nurse Management</span>
+                </a>
+
+                <a href="{% url 'staff_list' %}">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Staff Management</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'appointment_list' %}">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles %}
+
+                <a href="{% url 'medical_record_list' %}">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+<a href="{% url 'prescription_list' %}">
+    Prescriptions
+</a>
+            {% endif %}
+
+            {% if is_administrator or 'Accountant' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'bill_list' %}">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Billing and Payments</span>
+                </a>
+
+                <a href="{% url 'payment_history' %}">
+                    <i class="fas fa-history"></i>
+                    <span>Payment History</span>
+                </a>
+
+                <a href="{% url 'paystack_status' %}">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payment Status</span>
+                </a>
+
+                <a href="{% url 'billing_dashboard' %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Billing Dashboard</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Pharmacist' in user_roles %}
+
+                <a href="{% url 'medicine_list' %}">
+                    <i class="fas fa-pills"></i>
+                    <span>Pharmacy</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Laboratory Technician' in user_roles or 'Doctor' in user_roles %}
+
+                <a href="{% url 'lab_test_list' %}">
+                    <i class="fas fa-flask"></i>
+                    <span>Laboratory</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator %}
+                <a href="/admin/">
+                    <i class="fas fa-cog"></i>
+                    <span>Administration</span>
+                </a>
+            {% endif %}
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Hospital Management System</p>
+            <small>Development Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your hospital management system.</p>
+            </div>
+
+            {% if is_administrator %}
+                <a class="admin-button" href="/admin/">
+                    Admin Panel ↗
+                </a>
+            {% endif %}
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        
+<section class="welcome">
+
+    <div>
+
+        <p class="eyebrow">CAREPOINT HOSPITAL MANAGEMENT</p>
+
+        <h2>
+            Good day, {{ request.user.first_name|default:request.user.username }}!
+        </h2>
+
+        <p>
+            {% if is_administrator %}
+                Welcome to your administrator dashboard.
+                Manage and monitor all hospital operations from one place.
+
+            {% elif 'Doctor' in user_roles %}
+                Welcome back! Manage your appointments, patients and medical activities.
+
+            {% elif 'Nurse' in user_roles %}
+                Welcome back! Access patient information and support daily clinical activities.
+
+            {% elif 'Receptionist' in user_roles %}
+                Welcome back! Manage patient registration, appointments and billing activities.
+
+            {% elif 'Accountant' in user_roles %}
+                Welcome back! Monitor hospital billing and payment records.
+
+            {% elif 'Pharmacist' in user_roles %}
+                Welcome back! Manage medicine inventory and monitor stock levels.
+
+            {% elif 'Laboratory Technician' in user_roles %}
+                Welcome back! Manage laboratory requests and test results.
+
+            {% else %}
+                Welcome to CarePoint Hospital Management System.
+            {% endif %}
+        </p>
+
+        <p>
+            <small>
+                Your role:
+                {% for role in user_roles %}
+                    {{ role }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Staff
+                {% endfor %}
+            </small>
+        </p>
+
+    </div>
+
+    <div class="welcome-icon">✚</div>
+
+</section>
+
+<!-- QUICK ACTIONS -->
+<section class="quick-actions">
+
+    <div class="quick-actions-heading">
+        <h2>Quick Actions</h2>
+        <p>Quickly access your department's activities.</p>
+    </div>
+
+    <div class="quick-actions-grid">
+
+        {% if is_administrator or 'Receptionist' in user_roles %}
+        <a href="{% url 'patient_create' %}" class="quick-action">
+            <i class="fas fa-user-plus"></i>
+            <span>Register Patient</span>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+        <a href="{% url 'appointment_list' %}" class="quick-action">
+            <i class="fas fa-calendar-check"></i>
+            <span>Appointments</span>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles %}
+        <a href="{% url 'medical_record_list' %}" class="quick-action">
+            <i class="fas fa-file-medical"></i>
+            <span>Medical Records</span>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Accountant' in user_roles or 'Receptionist' in user_roles %}
+        <a href="{% url 'bill_list' %}" class="quick-action">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Manage Billing</span>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Pharmacist' in user_roles %}
+        <a href="{% url 'medicine_list' %}" class="quick-action">
+            <i class="fas fa-pills"></i>
+            <span>Pharmacy</span>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Laboratory Technician' in user_roles or 'Doctor' in user_roles %}
+        <a href="{% url 'lab_test_list' %}" class="quick-action">
+            <i class="fas fa-flask"></i>
+            <span>Laboratory</span>
+        </a>
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- NOTIFICATION AND ALERTS -->
+<section class="notifications">
+
+    <div class="quick-actions-heading">
+        <h2>Notifications & Alerts</h2>
+        <p>Important activities requiring attention.</p>
+    </div>
+
+    <div class="notification-grid">
+
+        {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+        <a href="{% url 'appointment_list' %}" class="notification-card">
+            <div class="notification-icon orange">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div>
+                <h3>Pending Appointments</h3>
+                <p>{{ notifications.pending_appointments }}</p>
+                <small>Appointments awaiting approval</small>
+            </div>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Pharmacist' in user_roles %}
+        <a href="{% url 'medicine_list' %}" class="notification-card">
+            <div class="notification-icon red">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div>
+                <h3>Low Medicine Stock</h3>
+                <p>{{ notifications.low_stock_medicines }}</p>
+                <small>Medicines requiring attention</small>
+            </div>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Laboratory Technician' in user_roles or 'Doctor' in user_roles %}
+        <a href="{% url 'lab_test_list' %}" class="notification-card">
+            <div class="notification-icon blue">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div>
+                <h3>Pending Laboratory Tests</h3>
+                <p>{{ notifications.pending_lab_tests }}</p>
+                <small>Tests awaiting processing</small>
+            </div>
+        </a>
+        {% endif %}
+
+        {% if is_administrator or 'Accountant' in user_roles or 'Receptionist' in user_roles %}
+        <a href="{% url 'bill_list' %}" class="notification-card">
+            <div class="notification-icon purple">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div>
+                <h3>Unpaid Bills</h3>
+                <p>{{ notifications.unpaid_bills }}</p>
+                <small>Bills awaiting payment</small>
+            </div>
+        </a>
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+        <!-- ADMINISTRATOR DASHBOARD -->
+        {% if is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Total Patients</p>
+                    <h2>{{ total_patients }}</h2>
+                    <small>All registered patients</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">♂</div>
+                    <p>Male Patients</p>
+                    <h2>{{ male_patients }}</h2>
+                    <small>Registered male patients</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">♀</div>
+                    <p>Female Patients</p>
+                    <h2>{{ female_patients }}</h2>
+                    <small>Registered female patients</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <p>Total Appointments</p>
+                    <h2>{{ total_appointments }}</h2>
+                    <small>All appointments</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <p>Approved Appointments</p>
+                    <h2>{{ approved_appointments }}</h2>
+                    <small>Approved appointments</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <p>Pending Appointments</p>
+                    <h2>{{ pending_appointments }}</h2>
+                    <small>Awaiting approval</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <p>Total Bills</p>
+                    <h2>{{ total_bills }}</h2>
+                    <small>Hospital bills</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <p>Unpaid Bills</p>
+                    <h2>{{ unpaid_bills }}</h2>
+                    <small>Bills awaiting payment</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <p>Successful Revenue</p>
+                    <h2>₦{{ total_revenue|floatformat:2 }}</h2>
+                    <small>Successful payments</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <p>Total Medicines</p>
+                    <h2>{{ total_medicines }}</h2>
+                    <small>Medicine inventory</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <p>Low Stock Medicines</p>
+                    <h2>{{ low_stock_medicines }}</h2>
+                    <small>Medicines requiring attention</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <p>Total Lab Tests</p>
+                    <h2>{{ total_lab_tests }}</h2>
+                    <small>Laboratory requests</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- DOCTOR DASHBOARD -->
+        {% if 'Doctor' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <p>My Pending Appointments</p>
+                    <h2>{{ doctor_pending_appointments|default:0 }}</h2>
+                    <small>Awaiting your response</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <p>My Approved Appointments</p>
+                    <h2>{{ doctor_approved_appointments|default:0 }}</h2>
+                    <small>Approved appointments</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <p>Total Patients</p>
+                    <h2>{{ total_patients }}</h2>
+                    <small>Registered patients</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- NURSE DASHBOARD -->
+        {% if 'Nurse' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <p>Total Patients</p>
+                    <h2>{{ total_patients }}</h2>
+                    <small>Registered patients</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <p>Total Appointments</p>
+                    <h2>{{ total_appointments }}</h2>
+                    <small>Hospital appointments</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- RECEPTIONIST DASHBOARD -->
+        {% if 'Receptionist' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <p>Total Patients</p>
+                    <h2>{{ total_patients }}</h2>
+                    <small>Registered patients</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <p>Total Appointments</p>
+                    <h2>{{ total_appointments }}</h2>
+                    <small>Hospital appointments</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <p>Unpaid Bills</p>
+                    <h2>{{ unpaid_bills }}</h2>
+                    <small>Bills awaiting payment</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- ACCOUNTANT DASHBOARD -->
+        {% if 'Accountant' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <p>Total Bills</p>
+                    <h2>{{ total_bills }}</h2>
+                    <small>Hospital bills</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <p>Unpaid Bills</p>
+                    <h2>{{ unpaid_bills }}</h2>
+                    <small>Bills awaiting payment</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <p>Successful Revenue</p>
+                    <h2>₦{{ total_revenue|floatformat:2 }}</h2>
+                    <small>Successful payments</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- PHARMACIST DASHBOARD -->
+        {% if 'Pharmacist' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <p>Total Medicines</p>
+                    <h2>{{ total_medicines }}</h2>
+                    <small>Available inventory records</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <p>Low Stock Medicines</p>
+                    <h2>{{ low_stock_medicines }}</h2>
+                    <small>Medicines requiring attention</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- LABORATORY DASHBOARD -->
+        {% if 'Laboratory Technician' in user_roles and not is_administrator %}
+
+            <section class="stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <p>Total Lab Tests</p>
+                    <h2>{{ total_lab_tests }}</h2>
+                    <small>Laboratory requests</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <p>Pending Lab Tests</p>
+                    <h2>{{ pending_lab_tests }}</h2>
+                    <small>Awaiting processing</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <p>Completed Lab Tests</p>
+                    <h2>{{ completed_lab_tests }}</h2>
+                    <small>Completed requests</small>
+                </article>
+
+            </section>
+
+        {% endif %}
+
+        <!-- RECENT PATIENTS -->
+        {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Recent Patients</h2>
+                        <p>Latest patient registrations</p>
+                    </div>
+
+                    <a href="{% url 'patient_list' %}" class="view-link">
+                        View All Patients →
+                    </a>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Full Name</th>
+                                <th>Gender</th>
+                                <th>Phone</th>
+                                <th>Date Registered</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for patient in recent_patients %}
+
+                                <tr>
+                                    <td>#{{ patient.id }}</td>
+
+                                    <td>
+                                        {{ patient.first_name }}
+                                        {{ patient.last_name }}
+                                    </td>
+
+                                    <td>{{ patient.gender }}</td>
+                                    <td>{{ patient.phone }}</td>
+
+                                    <td>
+                                        {{ patient.created_at|date:"d M Y" }}
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5" class="empty">
+                                        No patients registered yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <footer>
+            CarePoint Hospital Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

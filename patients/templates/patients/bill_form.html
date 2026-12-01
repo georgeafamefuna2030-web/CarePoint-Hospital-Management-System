@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Bill Form</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .form-container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 { color: #087f8c; }
+
+        form p { margin-bottom: 18px; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #087f8c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cancel { background: #666; }
+        .errorlist { color: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>
+            {% if bill %}Edit Bill{% else %}Create New Bill{% endif %}
+        </h1>
+
+        <p>Enter the patient's billing information below.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="btn">Save Bill</button>
+
+            <a href="{% url 'bill_list' %}" class="btn cancel">
+                Cancel
+            </a>
+        </form>
+    </div>
+</body>
+</html>

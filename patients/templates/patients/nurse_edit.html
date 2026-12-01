@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Nurse | CarePoint</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .form-container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 { color: #176b87; }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 11px 18px;
+            background: #176b87;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        a { color: #176b87; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h1>Edit Nurse Profile</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="first_name">First Name</label>
+        <input
+            id="first_name"
+            name="first_name"
+            value="{{ nurse.first_name }}"
+            required
+        >
+
+        <label for="last_name">Last Name</label>
+        <input
+            id="last_name"
+            name="last_name"
+            value="{{ nurse.last_name }}"
+            required
+        >
+
+        <label for="email">Email</label>
+        <input
+            id="email"
+            name="email"
+            type="email"
+            value="{{ nurse.email }}"
+            required
+        >
+
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <p>
+        <a href="{% url 'nurse_detail' nurse.pk %}">
+            Cancel and return to profile
+        </a>
+    </p>
+</div>
+</body>
+</html>

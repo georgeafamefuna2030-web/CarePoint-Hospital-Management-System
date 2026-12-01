@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medical Records | CarePoint</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #063b55;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: #087e8b;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .container {
+            padding: 35px 6%;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #063b55;
+            margin-bottom: 8px;
+        }
+
+        .record-count {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .record-count h3 {
+            color: #087e8b;
+            margin-bottom: 10px;
+        }
+
+        .record-count p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .record {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .record h2 {
+            color: #063b55;
+            margin-bottom: 15px;
+        }
+
+        .record p {
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .record strong {
+            color: #087e8b;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            color: #777;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                padding: 25px 5%;
+            }
+
+            .record {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CarePoint.</h2>
+
+    <a href="{% url 'patient_dashboard' %}" class="back-btn">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>My Medical Records</h1>
+        <p>View your medical history and treatment information.</p>
+    </div>
+
+    <div class="record-count">
+        <h3>Total Medical Records</h3>
+        <p>{{ records.count }}</p>
+    </div>
+
+    {% if records %}
+
+        {% for record in records %}
+
+            <div class="record">
+
+                <h2>Medical Record - {{ record.visit_date }}</h2>
+
+                <p>
+                    <strong>Doctor:</strong>
+                    Dr. {{ record.doctor.first_name }}
+                    {{ record.doctor.last_name }}
+                </p>
+
+                <p>
+                    <strong>Visit Date:</strong>
+                    {{ record.visit_date }}
+                </p>
+
+                <p>
+                    <strong>Symptoms:</strong><br>
+                    {{ record.symptoms|linebreaksbr }}
+                </p>
+
+                <p>
+                    <strong>Diagnosis:</strong><br>
+                    {{ record.diagnosis|linebreaksbr }}
+                </p>
+
+                <p>
+                    <strong>Treatment:</strong><br>
+                    {{ record.treatment|linebreaksbr }}
+                </p>
+
+                {% if record.notes %}
+                    <p>
+                        <strong>Doctor's Notes:</strong><br>
+                        {{ record.notes|linebreaksbr }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Medical Records Available</h3>
+            <p>Your medical records will appear here when they are added by authorized hospital staff.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

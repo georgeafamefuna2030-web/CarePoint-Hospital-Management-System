@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Delete Medical Record</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .confirm-container {
+            max-width: 550px;
+            margin: 70px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h1 { color: #c0392b; }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            margin: 8px 4px;
+        }
+
+        .delete-btn { background: #c0392b; }
+        .cancel-btn { background: #087f8c; }
+    </style>
+</head>
+<body>
+    <div class="confirm-container">
+        <h1>Delete Medical Record?</h1>
+
+        <p>
+            Are you sure you want to delete the medical record for
+            <strong>{{ record.patient }}</strong>?
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn delete-btn">
+                Yes, Delete Record
+            </button>
+
+            <a href="{% url 'medical_record_list' %}"
+               class="btn cancel-btn">
+                Cancel
+            </a>
+        </form>
+    </div>
+</body>
+</html>

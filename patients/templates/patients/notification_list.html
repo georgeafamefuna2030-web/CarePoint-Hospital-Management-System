@@ -1,0 +1,408 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePoint | Notifications</title>
+
+    <link rel="stylesheet" href="{% static 'patients/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/notifications.css' %}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">CarePoint<span>.</span></h2>
+        <p class="subtitle">HOSPITAL MANAGEMENT</p>
+
+        <nav>
+
+            <a href="{% url 'public_home' %}" target="_blank">
+                <i class="fas fa-globe"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="{% url 'dashboard' %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'notification_list' %}" class="active">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+
+                {% if unread_count %}
+                    <span class="sidebar-notification-count">
+                        {{ unread_count }}
+                    </span>
+                {% endif %}
+            </a>
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'patient_list' %}">
+                    <i class="fas fa-users"></i>
+                    <span>Patients</span>
+                </a>
+
+                <a href="{% url 'patient_create' %}">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register Patient</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator %}
+
+                <a href="{% url 'doctor_list' %}">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctor Management</span>
+                </a>
+
+                <a href="{% url 'nurse_list' %}">
+                    <i class="fas fa-user-nurse"></i>
+                    <span>Nurse Management</span>
+                </a>
+
+                <a href="{% url 'staff_list' %}">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Staff Management</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'appointment_list' %}">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Doctor' in user_roles or 'Nurse' in user_roles %}
+
+                <a href="{% url 'medical_record_list' %}">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Accountant' in user_roles or 'Receptionist' in user_roles %}
+
+                <a href="{% url 'bill_list' %}">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Billing and Payments</span>
+                </a>
+
+                <a href="{% url 'payment_history' %}">
+                    <i class="fas fa-history"></i>
+                    <span>Payment History</span>
+                </a>
+
+                <a href="{% url 'paystack_status' %}">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payment Status</span>
+                </a>
+
+                <a href="{% url 'billing_dashboard' %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Billing Dashboard</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Pharmacist' in user_roles %}
+
+                <a href="{% url 'medicine_list' %}">
+                    <i class="fas fa-pills"></i>
+                    <span>Pharmacy</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator or 'Laboratory Technician' in user_roles or 'Doctor' in user_roles %}
+
+                <a href="{% url 'lab_test_list' %}">
+                    <i class="fas fa-flask"></i>
+                    <span>Laboratory</span>
+                </a>
+
+            {% endif %}
+
+            {% if is_administrator %}
+                <a href="/admin/">
+                    <i class="fas fa-cog"></i>
+                    <span>Administration</span>
+                </a>
+            {% endif %}
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Hospital Management System</p>
+            <small>Development Version 1.0</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Notifications</h1>
+                <p>Stay updated with important hospital activities.</p>
+            </div>
+
+            {% if is_administrator %}
+                <a class="admin-button" href="/admin/">
+                    Admin Panel ↗
+                </a>
+            {% endif %}
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome">
+
+            <div>
+
+                <p class="eyebrow">CAREPOINT HOSPITAL MANAGEMENT</p>
+
+                <h2>
+                    Your Notifications
+                </h2>
+
+                <p>
+                    Hello,
+                    {{ request.user.first_name|default:request.user.username }}!
+                    Here you can view updates and important messages
+                    assigned to your account.
+                </p>
+
+            </div>
+
+            <div class="welcome-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFICATION SUMMARY -->
+        <section class="notification-summary-grid">
+
+            <div class="notification-summary-card">
+
+                <div class="notification-summary-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+
+                <div>
+                    <p>Total Notifications</p>
+                    <h2>{{ notifications.count }}</h2>
+                </div>
+
+            </div>
+
+            <div class="notification-summary-card">
+
+                <div class="notification-summary-icon unread-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+
+                <div>
+                    <p>Unread Notifications</p>
+                    <h2>{{ unread_count }}</h2>
+                </div>
+
+            </div>
+
+            <div class="notification-summary-card">
+
+                <div class="notification-summary-icon read-icon">
+                    <i class="fas fa-envelope-open"></i>
+                </div>
+
+                <div>
+                    <p>Read Notifications</p>
+                    <h2>{{ notifications.count|add:"-"|add:unread_count }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFICATION LIST -->
+        <section class="notification-panel">
+
+            <div class="notification-panel-heading">
+
+                <div>
+                    <h2>Recent Notifications</h2>
+                    <p>Updates and alerts sent to your account.</p>
+                </div>
+
+                <a href="{% url 'dashboard' %}" class="notification-back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Dashboard
+                </a>
+
+            </div>
+
+
+            <div class="notification-list">
+
+                {% for notification in notifications %}
+
+                    <article class="notification-item
+                        {% if not notification.is_read %}unread{% endif %}">
+
+                        <div class="notification-item-icon">
+
+                            {% if notification.category == 'Appointment' %}
+                                <i class="fas fa-calendar-check"></i>
+
+                            {% elif notification.category == 'Pharmacy' %}
+                                <i class="fas fa-pills"></i>
+
+                            {% elif notification.category == 'Laboratory' %}
+                                <i class="fas fa-flask"></i>
+
+                            {% elif notification.category == 'Billing' %}
+                                <i class="fas fa-file-invoice-dollar"></i>
+
+                            {% else %}
+                                <i class="fas fa-bell"></i>
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="notification-item-content">
+
+                            <div class="notification-item-heading">
+
+                                <h3>{{ notification.title }}</h3>
+
+                                {% if not notification.is_read %}
+                                    <span class="notification-new">NEW</span>
+                                {% else %}
+                                    <span class="notification-read">READ</span>
+                                {% endif %}
+
+                            </div>
+
+                            <p>{{ notification.message }}</p>
+
+                            <div class="notification-information">
+
+                                <span>
+                                    <i class="fas fa-tag"></i>
+                                    {{ notification.category }}
+                                </span>
+
+                                <span>
+                                    <i class="fas fa-clock"></i>
+                                    {{ notification.created_at|date:"d M Y, h:i A" }}
+                                </span>
+
+                            </div>
+
+                            <div class="notification-item-actions">
+
+                                {% if notification.link %}
+
+                                    {% if not notification.is_read %}
+                                        <a href="{% url 'notification_mark_read' notification.id %}">
+                                            View Details
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ notification.link }}">
+                                            Open Details
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    {% endif %}
+
+                                {% elif not notification.is_read %}
+
+                                    <a href="{% url 'notification_mark_read' notification.id %}">
+                                        Mark as Read
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="notification-empty">
+
+                        <div class="notification-empty-icon">
+                            <i class="fas fa-bell-slash"></i>
+                        </div>
+
+                        <h3>No Notifications Yet</h3>
+
+                        <p>
+                            You currently have no notifications.
+                            New updates will appear here when they
+                            are sent to your account.
+                        </p>
+
+                        <a href="{% url 'dashboard' %}">
+                            Return to Dashboard
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            CarePoint Hospital Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

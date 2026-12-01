@@ -1,0 +1,120 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients | CarePoint</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">CAREPOINT HOSPITAL</p>
+                <h1>Registered Patients</h1>
+                <form method="GET" action="{% url 'patient_list' %}">
+    <input
+        type="text"
+        name="search"
+        placeholder="Search by name or phone..."
+        value="{{ search_query }}"
+    >
+
+    <button type="submit" class="button">
+        Search
+    </button>
+
+    <a href="{% url 'patient_list' %}" class="button button-light">
+        Clear
+    </a>
+</form>
+                <p class="muted">View patients saved in the database.</p>
+            </div>
+
+            <a class="button button-primary" href="{% url 'patient_create' %}">
+                + Register Patient
+            </a>
+        </header>
+
+        <main class="card">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <p class="patient-total">
+                Total registered patients: <strong>{{ patients|length }}</strong>
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Date of Birth</th>
+                            <th>Gender</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                            <tr>
+                                <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+                                <td>{{ patient.date_of_birth|date:"d M Y" }}</td>
+                                <td>{{ patient.gender }}</td>
+                                <td>{{ patient.phone }}</td>
+                                <td>{{ patient.email|default:"—" }}</td>
+                                
+<td>
+    <a class="button button-light"
+       href="{% url 'patient_edit' patient.pk %}">
+        Edit
+    </a>
+
+    <a class="button button-danger"
+       href="{% url 'patient_delete' patient.pk %}">
+        Delete
+    </a>
+</td>
+
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    No patients registered yet.
+                                </td>
+                                <td>
+    
+<td>
+    <a class="button button-light"
+       href="{% url 'patient_edit' patient.pk %}">
+        Edit
+    </a>
+
+    <a class="button button-danger"
+       href="{% url 'patient_delete' patient.pk %}">
+        Delete
+    </a>
+</td>
+
+</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="back-link">
+                <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
+            </p>
+        </main>
+
+        <footer>CarePoint Hospital Management System</footer>
+    </div>
+</body>
+</html>

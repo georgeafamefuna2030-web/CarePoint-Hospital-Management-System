@@ -1,0 +1,71 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors | CarePoint</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+</head>
+<body>
+    <main class="form-container">
+        <h2>Doctor Management</h2>
+
+        <a href="{% url 'doctor_create' %}" class="button">
+            Register New Doctor
+        </a>
+
+        <form method="GET" action="{% url 'doctor_list' %}">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search doctors..."
+                value="{{ search_query }}"
+            >
+            <button type="submit" class="button">Search</button>
+            <a href="{% url 'doctor_list' %}" class="button button-light">
+                Clear
+            </a>
+        </form>
+
+        <h3>Registered Doctors</h3>
+
+        {% if doctors %}
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                            <tr>
+                                <td>
+                                    Dr. {{ doctor.first_name }}
+                                    {{ doctor.last_name }}
+                                </td>
+                                <td>{{ doctor.specialization }}</td>
+                                <td>{{ doctor.phone }}</td>
+                                <td>{{ doctor.email }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No doctors found. Register your first doctor to get started.</p>
+        {% endif %}
+
+        <p>
+            <a href="{% url 'dashboard' %}" class="button button-light">
+                Back to Dashboard
+            </a>
+        </p>
+    </main>
+</body>
+</html>

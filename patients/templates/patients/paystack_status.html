@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePoint | Paystack Configuration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #17365d;
+        }
+
+        .status {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .environment {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f4f6f9;
+            border-radius: 6px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>CarePoint</h2>
+
+        <p>Hospital Management System</p>
+
+        <h3>Paystack Configuration</h3>
+
+        {% if paystack_configured %}
+
+            <div class="status success">
+                Paystack credentials are configured.
+            </div>
+
+        {% else %}
+
+            <div class="status warning">
+                Paystack credentials have not been configured yet.
+            </div>
+
+        {% endif %}
+
+        <div class="environment">
+            <strong>Environment:</strong>
+            {{ payment_environment }}
+        </div>
+
+        <a href="{% url 'bill_list' %}" class="back-link">
+            Back to Billing
+        </a>
+
+    </div>
+
+</body>
+</html>

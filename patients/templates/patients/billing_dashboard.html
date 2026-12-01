@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePoint | Billing Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #17365d;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #777;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #17365d;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #777;
+            margin-top: 0;
+        }
+
+        .card p {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .revenue {
+            border-left-color: #198754;
+        }
+
+        .outstanding {
+            border-left-color: #dc3545;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .section h3 {
+            color: #17365d;
+            margin-top: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        .successful {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #b8860b;
+            font-weight: bold;
+        }
+
+        .failed {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .links a {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            text-decoration: none;
+            padding: 12px 17px;
+            border-radius: 6px;
+        }
+
+        .links a:hover {
+            background: #24558a;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 12px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>CarePoint Billing Dashboard</h2>
+        <p>Hospital financial overview and payment analytics.</p>
+    </div>
+
+    <div class="links">
+        <a href="{% url 'bill_list' %}">Manage Bills</a>
+        <a href="{% url 'payment_history' %}">Payment History</a>
+        <a href="{% url 'paystack_status' %}">Paystack Status</a>
+    </div>
+
+    <!-- Financial Summary -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Bills Generated</h3>
+            <p>₦{{ total_bills|floatformat:2 }}</p>
+        </div>
+
+        <div class="card revenue">
+            <h3>Total Amount Collected</h3>
+            <p>₦{{ total_collected|floatformat:2 }}</p>
+        </div>
+
+        <div class="card outstanding">
+            <h3>Outstanding Balance</h3>
+            <p>₦{{ outstanding_balance|floatformat:2 }}</p>
+        </div>
+
+        <div class="card revenue">
+            <h3>Successful Paystack Revenue</h3>
+            <p>₦{{ successful_revenue|floatformat:2 }}</p>
+        </div>
+
+    </div>
+
+    <!-- Monthly Revenue -->
+
+    <div class="section">
+
+        <h3>Monthly Paystack Revenue</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in monthly_revenue %}
+                    <tr>
+                        <td>{{ item.month|date:"F Y" }}</td>
+                        <td>₦{{ item.total|floatformat:2 }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="2">
+                            No successful payment records available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Transactions -->
+
+    <div class="section">
+
+        <h3>Recent Payment Transactions</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for payment in recent_payments %}
+
+                    <tr>
+                        <td>{{ payment.bill.patient }}</td>
+
+                        <td>{{ payment.reference }}</td>
+
+                        <td>
+                            ₦{{ payment.amount|floatformat:2 }}
+                        </td>
+
+                        <td class="{{ payment.status|lower }}">
+                            {{ payment.status }}
+                        </td>
+
+                        <td>
+                            {{ payment.created_at|date:"d M Y" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5">
+                            No payment transactions available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{% url 'payment_history' %}" class="back">
+            View All Payments →
+        </a>
+
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="back">
+        ← Back to Main Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

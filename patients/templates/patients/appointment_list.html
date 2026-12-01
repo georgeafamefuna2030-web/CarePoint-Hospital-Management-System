@@ -1,0 +1,93 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Appointments</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+</head>
+<body>
+    <main class="doctor-page">
+        <h1>Appointment Management</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <p>
+            <a href="{% url 'appointment_create' %}" class="button">
+                + Add Appointment
+            </a>
+            <a href="{% url 'dashboard' %}" class="button">
+                Back to Dashboard
+            </a>
+        </p>
+
+        {% if appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.patient }}</td>
+                            <td>{{ appointment.doctor }}</td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.reason }}</td>
+                            
+<td>{{ appointment.status }}</td>
+
+<td>
+    <form method="POST"
+          action="{% url 'appointment_update_status' appointment.pk %}">
+        {% csrf_token %}
+
+        <select name="status" onchange="this.form.submit()">
+            {% for value, label in appointment.STATUS_CHOICES %}
+                <option value="{{ value }}"
+                    {% if appointment.status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+</td>
+<td>
+    <a href="{% url 'appointment_edit' appointment.pk %}"
+       class="button">
+        Edit
+    </a>
+    
+<a href="{% url 'appointment_delete' appointment.pk %}"
+   class="button">
+    Delete
+</a>
+
+</td>
+
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No appointments have been registered yet.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

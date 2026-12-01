@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Prescription | CarePoint</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            background: #102b46;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #dbeafe;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h3 {
+            margin-bottom: 20px;
+            color: #102b46;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .medicine-row {
+            border: 1px solid #dbe3ec;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #fbfdff;
+        }
+
+        .medicine-row h4 {
+            margin-bottom: 15px;
+            color: #087e8b;
+        }
+
+        .button {
+            display: inline-block;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            margin: 5px 5px 5px 0;
+        }
+
+        .primary {
+            background: #087e8b;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #102b46;
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .submit {
+            background: #102b46;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .messages {
+            padding: 12px;
+            background: #ecfdf5;
+            color: #166534;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .help-text {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>CarePoint | Create Prescription</h2>
+        <p>Prepare and issue a prescription for a registered patient.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="card">
+            <h3>Patient Information</h3>
+
+            <div class="field">
+                <label for="{{ form.patient.id_for_label }}">Select Patient</label>
+                {{ form.patient }}
+                {% for error in form.patient.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.notes.id_for_label }}">Prescription Notes</label>
+                {{ form.notes }}
+                {% for error in form.notes.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            {% for error in form.non_field_errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h3>Prescribed Medicines</h3>
+
+            {{ formset.management_form }}
+
+            {% for error in formset.non_form_errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+
+            <div id="medicine-container">
+
+                {% for item_form in formset %}
+                    <div class="medicine-row">
+                        <h4>Medicine</h4>
+
+                        {% for hidden in item_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        {% for field in item_form.visible_fields %}
+                            {% if field.name != 'DELETE' %}
+                                <div class="field">
+                                    <label>{{ field.label }}</label>
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="error">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if item_form.DELETE %}
+                            <div class="field">
+                                <label>{{ item_form.DELETE }} Remove this medicine</label>
+                            </div>
+                        {% endif %}
+
+                        <button type="button"
+                                class="button danger remove-medicine">
+                            Remove Medicine
+                        </button>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <template id="empty-form-template">
+                <div class="medicine-row">
+                    <h4>Medicine</h4>
+
+                    {% for hidden in formset.empty_form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+
+                    {% for field in formset.empty_form.visible_fields %}
+                        {% if field.name != 'DELETE' %}
+                            <div class="field">
+                                <label>{{ field.label }}</label>
+                                {{ field }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if formset.can_delete %}
+                        <div class="field">
+                            <label>
+                                {{ formset.empty_form.DELETE }}
+                                Remove this medicine
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <button type="button"
+                            class="button danger remove-medicine">
+                        Remove Medicine
+                    </button>
+                </div>
+            </template>
+
+            <button type="button"
+                    class="button primary"
+                    id="add-medicine">
+                + Add Another Medicine
+            </button>
+
+            {% if formset.non_form_errors %}
+                <div class="error">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <button type="submit" class="button submit">
+                Save Prescription
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="button secondary">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const container = document.getElementById('medicine-container');
+    const addButton = document.getElementById('add-medicine');
+    const template = document.getElementById('empty-form-template');
+    const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+
+    addButton.addEventListener('click', function () {
+        const formIndex = Number(totalForms.value);
+
+        const newFormHTML = template.innerHTML.replaceAll(
+            '__prefix__',
+            formIndex
+        );
+
+        container.insertAdjacentHTML('beforeend', newFormHTML);
+
+        totalForms.value = formIndex + 1;
+    });
+
+    container.addEventListener('click', function (event) {
+        if (!event.target.classList.contains('remove-medicine')) {
+            return;
+        }
+
+        const row = event.target.closest('.medicine-row');
+        const deleteCheckbox = row.querySelector(
+            'input[type="checkbox"][name$="-DELETE"]'
+        );
+
+        if (deleteCheckbox) {
+            deleteCheckbox.checked = true;
+            row.style.display = 'none';
+        } else {
+            row.remove();
+        }
+    });
+</script>
+
+</body>
+</html>

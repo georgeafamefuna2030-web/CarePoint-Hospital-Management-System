@@ -1,0 +1,36 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Add Appointment</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+</head>
+<body>
+    <main class="form-container">
+       <h1>
+    {% if is_edit %}
+        Edit Appointment
+    {% else %}
+        Register Appointment
+    {% endif %}
+</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="button">
+                Save Appointment
+            </button>
+
+            <a href="{% url 'appointment_list' %}" class="button">
+                Cancel
+            </a>
+        </form>
+    </main>
+</body>
+</html>

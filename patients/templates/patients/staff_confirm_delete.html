@@ -1,0 +1,102 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Staff - CarePoint</title>
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .delete-container {
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .delete-icon {
+            font-size: 45px;
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+
+        h2 { color: #243247; }
+
+        p {
+            color: #596579;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #e9eef5;
+            color: #243247;
+        }
+    </style>
+</head>
+<body>
+
+<div class="delete-container">
+    <div class="delete-icon">
+        <i class="fas fa-triangle-exclamation"></i>
+    </div>
+
+    <h2>Delete Staff Member</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ staff.first_name }} {{ staff.last_name }}</strong>?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="actions">
+            <button type="submit" class="btn btn-delete">
+                <i class="fas fa-trash"></i> Yes, Delete
+            </button>
+
+            <a href="{% url 'staff_list' %}" class="btn btn-cancel">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePoint | Our Doctors</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fa;
+            color: #263238;
+        }
+
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        .logo {
+            color: #1769aa;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #263238;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #1769aa;
+        }
+
+        .page-heading {
+            background: #17365d;
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .page-heading h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .page-heading p {
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,.06);
+        }
+
+        .doctor-info {
+            padding: 25px;
+        }
+
+        .doctor-info h3 {
+            color: #17365d;
+            margin-bottom: 12px;
+        }
+
+        .doctor-info p {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            color: #777;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 35px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 60px;
+            background: #102e4d;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        @media(max-width: 850px) {
+            .doctor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .doctor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">CarePoint.</div>
+
+    <nav>
+        <a href="{% url 'public_home' %}">Home</a>
+        <a href="{% url 'public_doctors' %}">Doctors</a>
+        <a href="{% url 'login' %}">Staff Login</a>
+    </nav>
+
+</header>
+
+<section class="page-heading">
+
+    <h1>Meet Our Medical Team</h1>
+
+    <p>
+        Discover the healthcare professionals
+        serving our patients at CarePoint.
+    </p>
+
+</section>
+
+<div class="container">
+
+    <div class="doctor-grid">
+
+        {% for doctor in doctors %}
+
+        <div class="doctor-card">
+
+            <div class="doctor-info">
+
+                <h3>Dr. {{ doctor }}</h3>
+
+                <p>
+                    <strong>Specialization:</strong>
+                    {{ doctor.specialization|default:"Not specified" }}
+                </p>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-state">
+            <h3>No doctors currently available.</h3>
+
+            <p>
+                Please check back later for our medical team directory.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'public_home' %}" class="home-link">
+        ← Back to Homepage
+    </a>
+
+</div>
+
+<footer>
+    <p>© 2026 CarePoint Hospital. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

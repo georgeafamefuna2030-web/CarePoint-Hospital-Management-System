@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Billing and Payments</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 5px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            background: #087f8c;
+            color: white;
+        }
+
+        .search {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #e8f1f5;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .action {
+            color: #087f8c;
+            margin-right: 8px;
+        }
+
+        .delete {
+            color: #c0392b;
+        }
+
+        .message {
+            background: #dff5e5;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Billing and Payments</h1>
+            <p>Manage patient bills and outstanding balances.</p>
+        </div>
+
+        <a href="{% url 'bill_create' %}" class="btn">
+            + Create New Bill
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get">
+        <input
+            class="search"
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search patient or service"
+        >
+        <button type="submit" class="btn">Search</button>
+        <a href="{% url 'bill_list' %}" class="btn">Clear</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Service</th>
+                    <th>Bill Date</th>
+                    <th>Total (₦)</th>
+                    <th>Paid (₦)</th>
+                    <th>Balance (₦)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td>{{ bill.patient }}</td>
+                    <td>{{ bill.service }}</td>
+                    <td>{{ bill.bill_date|date:"d M Y" }}</td>
+                    <td>{{ bill.total_amount|floatformat:2 }}</td>
+                    <td>{{ bill.amount_paid|floatformat:2 }}</td>
+                    <td>{{ bill.balance|floatformat:2 }}</td>
+                    <td class="status">{{ bill.status }}</td>
+                    <td>
+                        <a
+                            class="action"
+                            href="{% url 'bill_edit' bill.pk %}"
+                        >Edit</a>
+
+                        <a
+                            class="action delete"
+                            href="{% url 'bill_delete' bill.pk %}"
+                        >Delete</a>
+         <form method="POST"
+      action="{% url 'initialize_paystack_payment' bill.id %}"
+      style="display: inline;">
+
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-primary">
+        Pay with Paystack
+    </button>
+
+</form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8">No bills found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+</div>
+</body>
+</html>

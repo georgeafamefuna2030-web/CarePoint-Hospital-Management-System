@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Bill Deletion | CarePoint</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 40px 15px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h2 { color: #b91c1c; }
+        .warning { color: #555; line-height: 1.6; }
+        button, .cancel {
+            display: inline-block;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button { background: #dc2626; color: white; }
+        .cancel { background: #e5e7eb; color: #111827; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Confirm Bill Deletion</h2>
+
+        <p>Are you sure you want to delete bill #{{ bill.pk }}?</p>
+
+        <p class="warning">
+            This action cannot be undone. Please confirm before proceeding.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">Yes, Delete Bill</button>
+            <a class="cancel" href="{% url 'bill_list' %}">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

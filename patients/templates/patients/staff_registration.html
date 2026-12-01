@@ -1,0 +1,65 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint | Staff Application</title>
+    <link rel="stylesheet" href="{% static 'patients/register.css' %}">
+</head>
+<body>
+    <main class="register-container">
+        <section class="register-card">
+            <div class="brand">
+                <div class="brand-icon">+</div>
+                <h1>CarePoint</h1>
+                <p>Hospital Management System</p>
+            </div>
+
+            <h2>Staff Application</h2>
+            <p class="subtitle">
+                Submit your details for administrator review.
+                Submission does not grant staff access.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="error-message">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit">Submit Application</button>
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="{% url 'login' %}">Sign in</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

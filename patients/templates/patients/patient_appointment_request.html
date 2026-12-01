@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Appointment | CarePoint</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263445;
+            padding: 40px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #087f8c;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3eb;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #087f8c;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #087f8c;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #066873;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087f8c;
+            text-decoration: none;
+        }
+
+        .errorlist {
+            color: #c0392b;
+            margin-top: 6px;
+            list-style: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Request an Appointment</h2>
+
+        <p>
+            Select your preferred doctor and appointment time.
+            Your request will be sent to the doctor for approval.
+        </p>
+    </div>
+
+    <form method="POST" action="{% url 'patient_appointment_request' %}">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="submit-btn">
+            Submit Appointment Request
+        </button>
+
+    </form>
+
+    <a href="{% url 'patient_dashboard' %}" class="back-link">
+        ← Back to Patient Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

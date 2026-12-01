@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Medical Records</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f7fb; }
+        .container { max-width: 1200px; margin: auto; }
+        .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .btn { display: inline-block; padding: 10px 14px; border-radius: 5px; text-decoration: none; border: none; cursor: pointer; background: #087f8c; color: white; }
+        .search { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .table-wrap { overflow-x: auto; background: white; margin-top: 20px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 13px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #e8f1f5; }
+        .action { color: #087f8c; margin-right: 8px; }
+        .delete { color: #c0392b; }
+        .message { background: #dff5e5; padding: 12px; margin: 12px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top">
+        <div>
+            <h1>Medical Records</h1>
+            <p>Manage patient visit records and treatments.</p>
+        </div>
+        <a class="btn" href="{% url 'medical_record_create' %}">+ Add Medical Record</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get">
+        <input class="search" type="text" name="q"
+               value="{{ query }}" placeholder="Search patient first name">
+        <button class="btn" type="submit">Search</button>
+        <a class="btn" href="{% url 'medical_record_list' %}">Clear</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Visit Date</th>
+                    <th>Diagnosis</th>
+                    <th>Treatment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.patient }}</td>
+                    <td>{{ record.doctor }}</td>
+                    <td>{{ record.visit_date }}</td>
+                    <td>{{ record.diagnosis|truncatewords:10 }}</td>
+                    <td>{{ record.treatment|truncatewords:10 }}</td>
+                    <td>
+                        <a class="action" href="{% url 'medical_record_edit' record.pk %}">Edit</a>
+                        <a class="action delete" href="{% url 'medical_record_delete' record.pk %}">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No medical records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p><a href="/">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

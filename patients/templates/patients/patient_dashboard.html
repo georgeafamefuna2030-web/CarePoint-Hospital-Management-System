@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | CarePoint</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #063b55;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #fff;
+        }
+
+        .logout {
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+        }
+
+        .container {
+            padding: 35px 6%;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: #063b55;
+            margin-bottom: 10px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            color: #087e8b;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #063b55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #eef5f7;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                padding: 25px 5%;
+            }
+        }
+
+.appointment-actions {
+    margin: 20px 0;
+}
+
+.appointment-btn {
+    display: inline-block;
+    background: #087f8c;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.appointment-btn:hover {
+    background: #066873;
+}
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.notification-link {
+    color: white;
+    text-decoration: none;
+    background: #087e8b;
+    padding: 10px 15px;
+    border-radius: 5px;
+    position: relative;
+}
+
+.notification-count {
+    background: #e74c3c;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.logout {
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    .header-actions {
+        gap: 8px;
+    }
+
+    .notification-link {
+        padding: 8px;
+        font-size: 12px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CarePoint.</h2>
+
+    <div class="header-actions">
+        <a href="{% url 'patient_notifications' %}" class="notification-link">
+            <i class="fas fa-bell"></i>
+            Notifications
+
+            {% if unread_count > 0 %}
+                <span class="notification-count">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+
+        <form method="POST" action="{% url 'patient_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout">Logout</button>
+        </form>
+    </div>
+</header>
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome, {{ patient.first_name }}!</h1>
+        <p>Welcome to your personal patient dashboard.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Appointments</h3>
+            <p>{{ total_appointments }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Patient Name</h3>
+            <p style="font-size:18px;">
+                {{ patient.first_name }} {{ patient.last_name }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Phone Number</h3>
+            <p style="font-size:18px;">{{ patient.phone }}</p>
+        </div>
+
+    </div>
+
+<div class="appointment-actions">
+    <a href="{% url 'patient_appointment_request' %}" class="appointment-btn">
+        + Request an Appointment
+    </a>
+</div>
+<div class="appointment-actions">
+    <a href="{% url 'patient_medical_records' %}"
+       class="appointment-btn">
+        View My Medical Records
+    </a>
+    <div class="appointment-actions"></div>
+    <a href="{% url 'patient_prescriptions' %}" class="appointment-btn">
+    My Prescriptions
+</a>
+</div>
+
+    <div class="section">
+        <h2>My Appointments</h2>
+
+        {% if appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>
+                                Dr. {{ appointment.doctor.first_name }}
+                                {{ appointment.doctor.last_name }}
+                            </td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.status }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">You have no appointments yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

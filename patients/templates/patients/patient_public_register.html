@@ -1,0 +1,327 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Registration | CarePoint Hospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            color: #26364a;
+        }
+
+        .navbar {
+            background: #ffffff;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            color: #0878c9;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: #0878c9;
+            font-weight: 600;
+        }
+
+        .page-container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 18px;
+        }
+
+        .form-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+        }
+
+        .form-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-heading h1 {
+            color: #075b9b;
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        .form-heading p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            color: #0878c9;
+            font-size: 18px;
+            margin: 28px 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5edf5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #34465a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d6e0eb;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #0878c9;
+            box-shadow: 0 0 0 3px rgba(8,120,201,0.10);
+        }
+
+        .errorlist {
+            color: #c62828;
+            font-size: 13px;
+            list-style: none;
+        }
+
+        .helptext {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #0878c9;
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 28px;
+        }
+
+        .submit-btn:hover {
+            background: #055b99;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #0878c9;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .non-field-errors {
+            margin-bottom: 15px;
+            color: #c62828;
+        }
+
+        @media(max-width: 650px) {
+            .form-card {
+                padding: 25px 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-heading h1 {
+                font-size: 25px;
+            }
+
+            .navbar {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">CarePoint.</div>
+    <a href="{% url 'public_home' %}">← Back to Home</a>
+</nav>
+
+<main class="page-container">
+
+    <div class="form-card">
+
+        <div class="form-heading">
+            <h1>Create Your Patient Account</h1>
+            <p>
+                Register with CarePoint Hospital to access our
+                healthcare services and patient portal.
+            </p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="non-field-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h3 class="section-title">Account Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                    {{ form.password.help_text }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.confirm_password.id_for_label }}">
+                        Confirm Password
+                    </label>
+                    {{ form.confirm_password }}
+                    {{ form.confirm_password.errors }}
+                </div>
+
+            </div>
+
+            <h3 class="section-title">Personal Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                    {{ form.first_name }}
+                    {{ form.first_name.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    {{ form.last_name }}
+                    {{ form.last_name.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                    {{ form.date_of_birth }}
+                    {{ form.date_of_birth.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.gender.id_for_label }}">Gender</label>
+                    {{ form.gender }}
+                    {{ form.gender.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+                    {{ form.phone }}
+                    {{ form.phone.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.address.id_for_label }}">Residential Address</label>
+                    {{ form.address }}
+                    {{ form.address.errors }}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.emergency_contact.id_for_label }}">
+                        Emergency Contact
+                    </label>
+                    {{ form.emergency_contact }}
+                    {{ form.emergency_contact.errors }}
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Create Patient Account
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already registered?
+            <a href="{% url 'patient_login' %}">Patient Login</a>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint - Pharmacy</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'patients/patients.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        h1 { color: #087f8c; }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        input[type="search"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 5px;
+            background: #087f8c;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #087f8c;
+            color: white;
+        }
+
+        .low-stock { color: #c0392b; font-weight: bold; }
+        .expired { color: #c0392b; font-weight: bold; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .edit { background: #2471a3; }
+        .delete { background: #c0392b; }
+
+        .messages { padding: 10px; background: #e8f8f5; }
+        .back-link { display: inline-block; margin-top: 20px; }
+
+        @media (max-width: 750px) {
+            .container { overflow-x: auto; padding: 15px; }
+            table { min-width: 850px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-pills"></i> Pharmacy Management</h1>
+    <p>Manage medicines, quantities, prices, and expiry dates.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="top-actions">
+        <form method="get">
+            <input type="search"
+                   name="q"
+                   placeholder="Search medicine..."
+                   value="{{ query }}">
+            <button class="btn" type="submit">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+
+        <a href="{% url 'medicine_create' %}" class="btn">
+            <i class="fas fa-plus"></i> Add Medicine
+        </a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Category</th>
+                <th>Batch Number</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Expiry Date</th>
+                <th>Supplier</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for medicine in medicines %}
+            <tr>
+                <td>{{ medicine.name }}</td>
+                <td>{{ medicine.category }}</td>
+                <td>{{ medicine.batch_number }}</td>
+                <td>
+                    {% if medicine.is_low_stock %}
+                        <span class="low-stock">
+                            {{ medicine.quantity }} (Low stock)
+                        </span>
+                    {% else %}
+                        {{ medicine.quantity }}
+                    {% endif %}
+                </td>
+                <td>₦{{ medicine.unit_price|floatformat:2 }}</td>
+                <td>
+                    {% if medicine.expiry_date < today %}
+                        <span class="expired">
+                            {{ medicine.expiry_date }} (Expired)
+                        </span>
+                    {% else %}
+                        {{ medicine.expiry_date }}
+                    {% endif %}
+                </td>
+                <td>{{ medicine.supplier|default:"—" }}</td>
+                <td>
+                    <div class="actions">
+                        <a class="btn edit"
+                           href="{% url 'medicine_edit' medicine.pk %}">
+                            Edit
+                        </a>
+                        <a class="btn delete"
+                           href="{% url 'medicine_delete' medicine.pk %}">
+                            Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">No medicines found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a class="back-link" href="{% url 'dashboard' %}">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+</body>
+</html>

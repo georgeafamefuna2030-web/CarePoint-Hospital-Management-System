@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Profile | CarePoint</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .profile {
+            max-width: 600px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        h1 { color: #176b87; }
+
+        p { padding: 10px 0; border-bottom: 1px solid #eee; }
+
+        a { color: #176b87; }
+    </style>
+</head>
+<body>
+    <div class="profile">
+        <h1>Nurse Profile</h1>
+
+        <p><strong>Full Name:</strong>
+            {{ nurse.first_name }} {{ nurse.last_name }}
+        </p>
+
+        <p><strong>Username:</strong> {{ nurse.username }}</p>
+
+        <p><strong>Email:</strong>
+            {{ nurse.email|default:"Not provided" }}
+        </p>
+
+        <p><strong>Account Status:</strong>
+            {% if nurse.is_active %}Active{% else %}Inactive{% endif %}
+        </p>
+
+        <a href="{% url 'nurse_list' %}">Back to Nurse Management</a>
+        {% if request.user.is_superuser %}
+    <a href="{% url 'nurse_edit' nurse.pk %}">Edit Nurse Profile</a>
+{% endif %}
+    </div>
+</body>
+</html>

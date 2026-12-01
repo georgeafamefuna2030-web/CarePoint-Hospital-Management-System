@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions | CarePoint</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 25px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+        .header, .card {
+            background: white;
+            padding: 22px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+        .header {
+            background: #102b46;
+            color: white;
+        }
+        .header p {
+            margin-top: 8px;
+            color: #dbeafe;
+        }
+        .prescription {
+            border: 1px solid #e2e8f0;
+            padding: 17px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+        .prescription h3 {
+            color: #087e8b;
+            margin-bottom: 12px;
+        }
+        .medicine {
+            background: #f4f7fb;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #087e8b;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .empty {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>My Prescriptions</h2>
+        <p>Welcome, {{ patient.first_name }}. View prescriptions issued to you.</p>
+    </div>
+
+    <div class="card">
+
+        {% for prescription in prescriptions %}
+
+            <div class="prescription">
+
+                <h3>Prescription #{{ prescription.pk }}</h3>
+
+                <p><strong>Doctor:</strong>
+                    Dr. {{ prescription.doctor.first_name }}
+                    {{ prescription.doctor.last_name }}
+                </p>
+
+                <p><strong>Date:</strong>
+                    {{ prescription.prescription_date }}
+                </p>
+
+                <p><strong>Status:</strong>
+                    {{ prescription.status }}
+                </p>
+
+                <h4 style="margin-top:15px;">Medicines</h4>
+
+                {% for item in prescription.items.all %}
+                    <div class="medicine">
+                        <strong>{{ item.medicine.name }}</strong><br>
+                        Dosage: {{ item.dosage }}<br>
+                        Frequency: {{ item.frequency }}<br>
+                        Duration: {{ item.duration }}<br>
+                        Quantity: {{ item.quantity }}<br>
+
+                        {% if item.instructions %}
+                            Instructions: {{ item.instructions }}
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p>No medicine items recorded.</p>
+                {% endfor %}
+
+                {% if prescription.notes %}
+                    <p style="margin-top:12px;">
+                        <strong>Notes:</strong> {{ prescription.notes }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+            <p class="empty">You do not have any prescriptions yet.</p>
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'patient_dashboard' %}" class="button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

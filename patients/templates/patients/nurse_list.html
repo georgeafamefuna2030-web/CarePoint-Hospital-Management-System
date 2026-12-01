@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint | Nurse Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 { color: #176b87; }
+
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+        }
+
+        input {
+            width: 65%;
+            max-width: 350px;
+        }
+
+        button {
+            background: #176b87;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th { background: #eaf3f7; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b87;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Nurse Management</h1>
+    <p>View approved, active nurse accounts.</p>
+
+    <form method="get">
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search nurses..."
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for nurse in nurses %}
+            <tr>
+                <td>
+                    {{ nurse.first_name }} {{ nurse.last_name }}
+                </td>
+                <td>{{ nurse.username }}</td>
+                <td>{{ nurse.email|default:"Not provided" }}</td>
+                <td>
+    {% if nurse.is_active %}
+        Active
+    {% else %}
+        Inactive
+    {% endif %}
+</td>
+                <td>
+    <a href="{% url 'nurse_detail' nurse.pk %}">
+        View Profile
+    </a>
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No active nurse accounts found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a class="back-link" href="{% url 'dashboard' %}">
+        Back to Dashboard
+    </a>
+</div>
+</body>
+</html>
