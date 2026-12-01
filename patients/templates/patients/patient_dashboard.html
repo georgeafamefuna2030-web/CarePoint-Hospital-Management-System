@@ -195,7 +195,7 @@
                 <span class="notification-count">{{ unread_count }}</span>
             {% endif %}
         </a>
-
+ <a href="{% url 'public_home' %}"class="notification-link">Home</a>
         <form method="POST" action="{% url 'patient_logout' %}">
             {% csrf_token %}
             <button type="submit" class="logout">Logout</button>

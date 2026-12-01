@@ -1428,7 +1428,7 @@ def staff_delete(request, pk):
 def login_view(request):
 
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect('role_redirect')
 
     if request.method == 'POST':
 
@@ -1465,8 +1465,7 @@ def login_view(request):
                 return redirect('login')
 
             login(request, user)
-            return redirect('dashboard')
-
+            return redirect('role_redirect')
         messages.error(
             request,
             'Invalid username or password.'

@@ -8,7 +8,11 @@ urlpatterns = [
     # ==========================================
     # MAIN DASHBOARD
     # ==========================================
-    path('', views.dashboard, name='dashboard'),
+   # ==========================================
+# PUBLIC HOMEPAGE AND STAFF DASHBOARD
+# ==========================================
+path('', views.public_home, name='public_home'),
+path('dashboard/', views.dashboard, name='dashboard'),
 
     # ==========================================
     # PATIENT MANAGEMENT
